@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ru.moskalenko.hr_platform.shared.enums.ShiftStatus;
+import ru.moskalenko.hr_platform.shift.dto.ShiftPage;
 import ru.moskalenko.hr_platform.shift.dto.ShiftResponseDto;
 import ru.moskalenko.hr_platform.shift.service.ShiftService;
 import ru.moskalenko.hr_platform.user.dto.UserProfileResponse;
@@ -52,10 +53,18 @@ public class UserController {
             summary = "Получить смены, созданные текущим начальником",
             description = "Возвращает список смен с фильтрацией и пагинацией. Доступно только пользователям с ролью MANAGER."
     )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Успешное получение списка смен",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ShiftPage.class)
+            )
+    )
     @ApiBadRequestResponse
     @ApiUnauthorizedResponse
     @ApiForbiddenResponse
-    public Page<ShiftResponseDto> getMyShifts(
+    public ShiftPage getMyShifts(
 
             @Parameter(description = "Фильтр по статусу смены")
             @RequestParam(required = false)
@@ -83,6 +92,6 @@ public class UserController {
             @RequestParam(defaultValue = "20")
             int size
     ) {
-        return shiftService.getMyShifts(status, from, to, upcoming, page, size);
+        return ShiftPage.from(shiftService.getMyShifts(status, from, to, upcoming, page, size));
     }
 }

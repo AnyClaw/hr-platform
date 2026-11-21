@@ -24,13 +24,10 @@ public class ShiftService {
     @Transactional(readOnly = true)
     public Page<ShiftResponseDto> getMyShifts(ShiftStatus status, Instant from, Instant to, Boolean upcoming, int page, int size) {
         User currentUser = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        Pageable pageable;
 
-        if (Boolean.TRUE.equals(upcoming)) {
-            pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "startDatetime"));
-        } else {
-            pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
-        }
+        Pageable pageable = Boolean.TRUE.equals(upcoming)
+                ? PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "startDatetime"))
+                : PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         return shiftRepository.findMyShiftsAsDto(currentUser, status, from, to, upcoming, pageable);
     }
