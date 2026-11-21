@@ -368,6 +368,7 @@
 
 - Query params:
     - `status`: String - фильтр по статусу
+    - `search`: String - поиск по названию смены
     - `from`: ISO 8601 Timestamp - начало периода (например, 2026-11-01T00:00:00Z)
     - `to`: ISO 8601 Timestamp - конец периода (например, 2026-11-01T00:00:00Z)
     - `upcoming`: Boolean - только предстоящие смены

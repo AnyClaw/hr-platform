@@ -15,21 +15,23 @@ import java.time.Instant;
 public interface ShiftRepository extends JpaRepository<Shift, Integer> {
 
     @Query("""
-        SELECT new ru.moskalenko.hr_platform.shift.dto.ShiftResponseDto(
-            s.id, s.title, s.description, s.startDatetime, s.endDatetime, s.status,
-            s.requiredPeople,
-            (SELECT CAST(COUNT(b) AS integer) FROM ShiftBooking b WHERE b.shift = s AND b.status != 'CANCELLED'),
-            s.createdAt
-        )
-        FROM Shift s
-        WHERE s.createdBy = :manager
-        AND (:status IS NULL OR s.status = :status)
-        AND (CAST(:fromDate AS timestamp) IS NULL OR s.endDatetime >= :fromDate)
-        AND (CAST(:toDate AS timestamp) IS NULL OR s.startDatetime <= :toDate)
-        AND (:upcoming IS NULL OR :upcoming = false OR s.startDatetime > CURRENT_TIMESTAMP)
-    """)
+                SELECT new ru.moskalenko.hr_platform.shift.dto.ShiftResponseDto(
+                    s.id, s.title, s.description, s.startDatetime, s.endDatetime, s.status,
+                    s.requiredPeople,
+                    (SELECT CAST(COUNT(b) AS integer) FROM ShiftBooking b WHERE b.shift = s AND b.status != 'CANCELLED'),
+                    s.createdAt
+                )
+                FROM Shift s
+                WHERE s.createdBy = :manager
+                AND (:search IS NULL OR LOWER(s.title) LIKE LOWER(CONCAT('%', :search, '%')))
+                AND (:status IS NULL OR s.status = :status)
+                AND (CAST(:fromDate AS timestamp) IS NULL OR s.endDatetime >= :fromDate)
+                AND (CAST(:toDate AS timestamp) IS NULL OR s.startDatetime <= :toDate)
+                AND (:upcoming IS NULL OR :upcoming = false OR s.startDatetime > CURRENT_TIMESTAMP)
+            """)
     Page<ShiftResponseDto> findMyShiftsAsDto(
             @Param("manager") User manager,
+            @Param("search") String search,
             @Param("status") ShiftStatus status,
             @Param("fromDate") Instant fromDate,
             @Param("toDate") Instant toDate,

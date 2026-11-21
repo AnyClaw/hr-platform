@@ -66,6 +66,10 @@ public class UserController {
     @ApiForbiddenResponse
     public ShiftPage getMyShifts(
 
+            @Parameter(description = "Поиск по названию смены")
+            @RequestParam(required = false)
+            String search,
+
             @Parameter(description = "Фильтр по статусу смены")
             @RequestParam(required = false)
             ShiftStatus status,
@@ -92,6 +96,6 @@ public class UserController {
             @RequestParam(defaultValue = "20")
             int size
     ) {
-        return ShiftPage.from(shiftService.getMyShifts(status, from, to, upcoming, page, size));
+        return ShiftPage.from(shiftService.getMyShifts(search, status, from, to, upcoming, page, size));
     }
 }
