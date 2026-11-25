@@ -12,7 +12,6 @@ import java.util.List;
 
 public interface ShiftBookingRepository extends JpaRepository<ShiftBooking, Integer> {
 
-    // Активные брони смены вместе с пользователями одним запросом (join fetch)
     @Query("""
             select b from ShiftBooking b join fetch b.user
             where b.shiftId = :shiftId and b.status in :statuses
