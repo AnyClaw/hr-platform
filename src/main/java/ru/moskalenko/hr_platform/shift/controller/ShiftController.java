@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import ru.moskalenko.hr_platform.shift.dto.request.CreateShiftRequest;
 import ru.moskalenko.hr_platform.shift.dto.request.CreateTicketRequest;
 import ru.moskalenko.hr_platform.shift.dto.response.ShiftCreateResponse;
+import ru.moskalenko.hr_platform.shift.dto.response.ShiftDetailResponse;
 import ru.moskalenko.hr_platform.shift.dto.response.TicketCreateResponse;
 import ru.moskalenko.hr_platform.shift.service.ShiftService;
 import ru.moskalenko.hr_platform.user.entity.User;
@@ -60,5 +61,17 @@ public class ShiftController {
             @PathVariable Integer shiftId, @Valid @RequestBody CreateTicketRequest request
     ){
         return shiftService.addTicket(shiftId, request);
+    }
+
+    @GetMapping("/{shiftId}")
+    @Operation(summary = "Просмотр смены")
+    @ApiResponse(
+            responseCode = "200", description = "Информация о смене успешно получена",
+            content = @Content(schema = @Schema(implementation = ShiftDetailResponse.class))
+    )
+    @ApiBadRequestResponse
+    public ShiftDetailResponse getDetails(
+            @PathVariable Integer shiftId, @AuthenticationPrincipal User currentUser){
+        return shiftService.getDetails(shiftId, currentUser);
     }
 }

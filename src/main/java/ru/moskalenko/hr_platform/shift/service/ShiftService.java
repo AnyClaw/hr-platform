@@ -3,20 +3,30 @@ package ru.moskalenko.hr_platform.shift.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.moskalenko.hr_platform.booking.entity.ShiftBooking;
+import ru.moskalenko.hr_platform.booking.enums.BookingStatus;
+import ru.moskalenko.hr_platform.booking.repository.ShiftBookingRepository;
+import ru.moskalenko.hr_platform.shared.enums.UserRole;
 import ru.moskalenko.hr_platform.shared.exception.BusinessException;
 import ru.moskalenko.hr_platform.shared.exception.NotFoundException;
 import ru.moskalenko.hr_platform.shift.dto.request.CreateShiftRequest;
 import ru.moskalenko.hr_platform.shift.dto.request.CreateTicketRequest;
 import ru.moskalenko.hr_platform.shift.dto.response.ShiftCreateResponse;
+import ru.moskalenko.hr_platform.shift.dto.response.ShiftDetailResponse;
 import ru.moskalenko.hr_platform.shift.dto.response.TicketCreateResponse;
 import ru.moskalenko.hr_platform.shift.entity.Shift;
 import ru.moskalenko.hr_platform.shift.entity.Ticket;
+import ru.moskalenko.hr_platform.shift.enums.ShiftStatus;
+import ru.moskalenko.hr_platform.shift.enums.UserTicketStatus;
 import ru.moskalenko.hr_platform.shift.mapper.ShiftMapper;
 import ru.moskalenko.hr_platform.shift.repository.ShiftRepository;
 import ru.moskalenko.hr_platform.shift.repository.TicketRepository;
+import ru.moskalenko.hr_platform.shift.repository.UserTicketRepository;
 import ru.moskalenko.hr_platform.user.entity.User;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +35,8 @@ public class ShiftService {
     private final ShiftRepository shiftRepository;
     private final TicketRepository ticketRepository;
     private final ShiftMapper shiftMapper;
+    private final UserTicketRepository userTicketRepository;
+    private final ShiftBookingRepository shiftBookingRepository;
 
     @Transactional
     public ShiftCreateResponse create(CreateShiftRequest request, User creator) {
@@ -52,4 +64,42 @@ public class ShiftService {
         Ticket ticket = ticketRepository.save(shiftMapper.toTicketEntity(request, shiftId));
         return shiftMapper.toTicketCreateResponse(ticket);
     }
+
+    @Transactional(readOnly = true)
+    public ShiftDetailResponse getDetails(Integer shiftId, User currentUser) {
+        Shift shift = shiftRepository.findById(shiftId)
+                .orElseThrow(() -> new NotFoundException("Смена с id " + shiftId + " не найдена"));
+
+        List<Ticket> tickets = ticketRepository.findByShiftIdOrderById(shiftId);
+
+        Map<Integer, Long> assignedCounts = tickets.isEmpty() ? Map.of() :
+                userTicketRepository.countAssigned(
+                                tickets.stream().map(Ticket::getId).toList(), UserTicketStatus.CANCELED)
+                        .stream()
+                        .collect(Collectors.toMap(
+                                UserTicketRepository.TicketAssignmentCount::getTicketId,
+                                UserTicketRepository.TicketAssignmentCount::getAssignedCount));
+
+        List<ShiftBooking> bookings =
+                shiftBookingRepository.findActiveByShiftId(shiftId, BookingStatus.ACTIVE);
+
+        int bookedCount = bookings.size();
+        int availableSlots = Math.max(0, shift.getRequiredPeople() - bookedCount);
+        boolean canBook = canUserBook(shift, currentUser, availableSlots);
+
+        return shiftMapper.toDetailResponse(
+                shift, tickets, assignedCounts, bookings, bookedCount, availableSlots, canBook);
+    }
+
+    private boolean canUserBook(Shift shift, User user, int availableSlots) {
+        if (user == null || user.getRole() != UserRole.STUDENT) {
+            return false;
+        }
+        if (shift.getStatus() != ShiftStatus.AVAILABLE || availableSlots == 0) {
+            return false;
+        }
+        return shiftBookingRepository.countOverlapping(
+                user.getId(), shift.getStartDatetime(), shift.getEndDatetime(), BookingStatus.ACTIVE) == 0;
+    }
+
 }
