@@ -49,6 +49,7 @@ public class UserService {
     private User getById(Integer id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Пользователь с id " + id + " не найден"));
+    }
       
     public UserProfileResponse getCurrentUserProfile() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

@@ -18,7 +18,7 @@ import java.util.List;
 @Table(name = "users")
 @Data
 @AllArgsConstructor
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class User implements UserDetails {
 
     @Id
@@ -31,7 +31,6 @@ public class User implements UserDetails {
     private LocalDate birthdate;
     private String password;
     private String phone;
-    private LocalDate birthdate;
 
     @Column(unique = true)
     private String email;

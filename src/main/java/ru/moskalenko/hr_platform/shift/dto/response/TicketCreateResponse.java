@@ -1,6 +1,6 @@
 package ru.moskalenko.hr_platform.shift.dto.response;
 
-import ru.moskalenko.hr_platform.shift.enums.TicketStatus;
+import ru.moskalenko.hr_platform.shared.enums.TicketStatus;
 
 import java.time.Instant;
 

@@ -12,7 +12,7 @@ import java.time.Instant;
 @Entity
 @Table(name = "tickets")
 @Data
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 public class Ticket {
 
@@ -32,4 +32,14 @@ public class Ticket {
 
     @Column(updatable = false)
     private Instant createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = Instant.now();
+        }
+        if (status == null) {
+            status = TicketStatus.ACTIVE;
+        }
+    }
 }

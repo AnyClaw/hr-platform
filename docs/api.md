@@ -245,7 +245,7 @@
   "startDatetime": "ISO 8601 Timestamp",
   "endDatetime": "ISO 8601 Timestamp",
   "requiredPeople": "Integer",
-  "status": "String (AVAILABLE | FILLED | IN_WORK | COMPLETED | CANCELED)",
+  "status": "String (AVAILABLE | FILLED | IN_WORK | COMPLETED | CANCELLED)",
   "createdAt": "ISO 8601 Timestamp",
   "createdBy": {
     "id": "Integer",
@@ -257,7 +257,7 @@
       "id": "Integer",
       "title": "String",
       "description": "String | Null",
-      "status": "String (ACTIVE | IN_WORK | COMPLETED | CANCELED)",
+      "status": "String (ACTIVE | IN_WORK | COMPLETED | CANCELLED)",
       "assignedUsersCount": "Integer"
     }
   ],

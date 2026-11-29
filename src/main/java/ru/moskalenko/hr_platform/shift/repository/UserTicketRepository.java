@@ -4,7 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import ru.moskalenko.hr_platform.shift.entity.UserTicket;
-import ru.moskalenko.hr_platform.shift.enums.UserTicketStatus;
+import ru.moskalenko.hr_platform.shared.enums.UserTicketStatus;
 
 import java.util.Collection;
 import java.util.List;

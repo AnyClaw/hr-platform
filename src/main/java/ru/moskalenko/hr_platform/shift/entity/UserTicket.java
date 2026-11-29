@@ -2,7 +2,7 @@ package ru.moskalenko.hr_platform.shift.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import ru.moskalenko.hr_platform.shift.enums.UserTicketStatus;
+import ru.moskalenko.hr_platform.shared.enums.UserTicketStatus;
 
 import java.time.Instant;
 

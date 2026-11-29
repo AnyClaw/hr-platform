@@ -1,16 +1,16 @@
 package ru.moskalenko.hr_platform.booking.entity;
 
-import ru.moskalenko.hr_platform.booking.enums.BookingStatus;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.Data;
+import ru.moskalenko.hr_platform.shared.enums.BookingStatus;
+import ru.moskalenko.hr_platform.shift.entity.Shift;
 import ru.moskalenko.hr_platform.user.entity.User;
 
 import java.time.Instant;
+
 @Entity
 @Table(name = "shift_bookings")
-@Getter
-@Setter
-@NoArgsConstructor
+@Data
 public class ShiftBooking {
 
     @Id
@@ -18,24 +18,29 @@ public class ShiftBooking {
     private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shift_id")
+    private Shift shift;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
-
-    @Column(name = "shift_id")
-    private Integer shiftId;
 
     private Instant bookedAt;
     private Instant startedAt;
     private Instant finishedAt;
 
     @Enumerated(EnumType.STRING)
-    private BookingStatus status = BookingStatus.BOOKED;
+    private BookingStatus status;
 
-    @Column(columnDefinition = "TEXT")
     private String cancellationReason;
 
     @PrePersist
-    void onCreate() {
-        bookedAt = Instant.now();
+    protected void onCreate() {
+        if (status == null) {
+            status = BookingStatus.BOOKED;
+        }
+        if (bookedAt == null) {
+            bookedAt = Instant.now();
+        }
     }
 }

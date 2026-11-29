@@ -15,7 +15,7 @@ import java.util.List;
 @Entity
 @Table(name = "shifts")
 @Data
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 public class Shift {
 
@@ -41,4 +41,14 @@ public class Shift {
 
     @OneToMany(mappedBy = "shift", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Ticket> tickets = new ArrayList<>();
+
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = Instant.now();
+        }
+        if (status == null) {
+            status = ShiftStatus.AVAILABLE;
+        }
+    }
 }

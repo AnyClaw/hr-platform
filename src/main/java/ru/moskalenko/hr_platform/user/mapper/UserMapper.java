@@ -15,11 +15,13 @@ public interface UserMapper {
 
     UserProfileResponse toProfileResponse(User user);
 
+    @Mapping(source = "user.id", target = "id")
     @Mapping(source = "profile.institute", target = "studentProfile.institute")
     @Mapping(source = "profile.groupName", target = "studentProfile.groupName")
     @Mapping(source = "profile.course", target = "studentProfile.course")
     UserPublicResponse toPublicResponse(User user, StudentProfile profile);
 
+    @Mapping(source = "user.id", target = "id")
     @Mapping(source = "profile.id", target = "studentProfile.id")
     @Mapping(source = "profile.institute", target = "studentProfile.institute")
     @Mapping(source = "profile.groupName", target = "studentProfile.groupName")

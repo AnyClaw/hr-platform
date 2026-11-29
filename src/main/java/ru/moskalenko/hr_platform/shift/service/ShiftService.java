@@ -9,10 +9,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.moskalenko.hr_platform.booking.entity.ShiftBooking;
-import ru.moskalenko.hr_platform.booking.enums.BookingStatus;
 import ru.moskalenko.hr_platform.booking.repository.ShiftBookingRepository;
-import ru.moskalenko.hr_platform.shared.enums.ShiftStatus;
-import ru.moskalenko.hr_platform.shared.enums.UserRole;
+import ru.moskalenko.hr_platform.shared.enums.*;
 import ru.moskalenko.hr_platform.shared.exception.BusinessException;
 import ru.moskalenko.hr_platform.shared.exception.NotFoundException;
 import ru.moskalenko.hr_platform.shift.dto.ShiftResponseDto;
@@ -23,7 +21,6 @@ import ru.moskalenko.hr_platform.shift.dto.response.ShiftDetailResponse;
 import ru.moskalenko.hr_platform.shift.dto.response.TicketCreateResponse;
 import ru.moskalenko.hr_platform.shift.entity.Shift;
 import ru.moskalenko.hr_platform.shift.entity.Ticket;
-import ru.moskalenko.hr_platform.shift.enums.UserTicketStatus;
 import ru.moskalenko.hr_platform.shift.mapper.ShiftMapper;
 import ru.moskalenko.hr_platform.shift.repository.ShiftRepository;
 import ru.moskalenko.hr_platform.shift.repository.TicketRepository;
@@ -51,16 +48,22 @@ public class ShiftService {
             throw new BusinessException("Время окончания должно быть позже времени начала");
         }
 
-        Shift shift = shiftRepository.save(shiftMapper.toEntity(request, creator));
+        // 1. Создаем сущность
+        Shift shift = shiftMapper.toEntity(request, creator);
 
-        List<Ticket> tickets = request.tickets() == null ? List.of() :
-                ticketRepository.saveAll(
-                        request.tickets().stream()
-                                .map(t -> shiftMapper.toTicketEntity(t, shift.getId()))
-                                .toList()
-                );
+        // 2. Создаем тикеты и СРАЗУ добавляем в смену
+        if (request.tickets() != null) {
+            List<Ticket> tickets = request.tickets().stream()
+                    .map(t -> shiftMapper.toTicketEntity(t, shift))
+                    .toList();
+            shift.setTickets(tickets); // Благодаря CascadeType.ALL, они сохранятся вместе со сменой
+        }
 
-        return shiftMapper.toCreateResponse(shift, tickets);
+        // 3. Сохраняем один раз
+        Shift savedShift = shiftRepository.save(shift);
+
+        // 4. Возвращаем ответ (теперь мапперу достаточно передать только savedShift)
+        return shiftMapper.toCreateResponse(savedShift);
     }
 
     @Transactional
@@ -68,7 +71,10 @@ public class ShiftService {
         if (!shiftRepository.existsById(shiftId)) {
             throw new NotFoundException("Смена с id " + shiftId + " не найдена");
         }
-        Ticket ticket = ticketRepository.save(shiftMapper.toTicketEntity(request, shiftId));
+
+        Shift shiftRef = shiftRepository.getReferenceById(shiftId);
+        Ticket ticket = ticketRepository.save(shiftMapper.toTicketEntity(request, shiftRef));
+
         return shiftMapper.toTicketCreateResponse(ticket);
     }
 
@@ -81,14 +87,14 @@ public class ShiftService {
 
         Map<Integer, Long> assignedCounts = tickets.isEmpty() ? Map.of() :
                 userTicketRepository.countAssigned(
-                                tickets.stream().map(Ticket::getId).toList(), UserTicketStatus.CANCELED)
+                                tickets.stream().map(Ticket::getId).toList(), UserTicketStatus.CANCELLED)
                         .stream()
                         .collect(Collectors.toMap(
                                 UserTicketRepository.TicketAssignmentCount::getTicketId,
                                 UserTicketRepository.TicketAssignmentCount::getAssignedCount));
 
         List<ShiftBooking> bookings =
-                shiftBookingRepository.findActiveByShiftId(shiftId, BookingStatus.ACTIVE);
+                shiftBookingRepository.findActiveBookingsForShift(shiftId, BookingStatus.ACTIVE);
 
         int bookedCount = bookings.size();
         int availableSlots = Math.max(0, shift.getRequiredPeople() - bookedCount);
@@ -105,7 +111,7 @@ public class ShiftService {
         if (shift.getStatus() != ShiftStatus.AVAILABLE || availableSlots == 0) {
             return false;
         }
-        return shiftBookingRepository.countOverlapping(
+        return shiftBookingRepository.countOverlappingBookings(
                 user.getId(), shift.getStartDatetime(), shift.getEndDatetime(), BookingStatus.ACTIVE) == 0;
     }
 
