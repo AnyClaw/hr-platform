@@ -144,11 +144,6 @@
   "requiredPeople": "Integer",
   "status": "String (AVAILABLE)",
   "createdAt": "ISO 8601 Timestamp",
-  "createdBy": {
-    "id": "Integer",
-    "firstName": "String",
-    "lastName": "String"
-  },
   "tickets": [
     {
       "id": "Integer",
@@ -156,13 +151,12 @@
       "description": "String | Null",
       "status": "String (ACTIVE)"
     }
-  ],
-  "bookedCount": 0,
-  "availableSlots": "Integer"
+  ]
 }
 ```
 - Response `400` - Ошибка валидации
-- Response `403` - Пользователь не является начальником или не авторизован
+- Response `401` - Пользователь не авторизован
+- Response `403` - Пользователь не является начальником
 
 ---
 

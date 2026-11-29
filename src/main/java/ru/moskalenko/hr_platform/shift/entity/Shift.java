@@ -9,6 +9,8 @@ import ru.moskalenko.hr_platform.shared.enums.ShiftStatus;
 import ru.moskalenko.hr_platform.user.entity.User;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "shifts")
@@ -34,16 +36,9 @@ public class Shift {
     @JoinColumn(name = "created_by")
     private User createdBy;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(updatable = false)
     private Instant createdAt;
 
-    @PrePersist
-    protected void onCreate() {
-        if (createdAt == null) {
-            createdAt = Instant.now();
-        }
-        if (status == null) {
-            status = ShiftStatus.AVAILABLE;
-        }
-    }
+    @OneToMany(mappedBy = "shift", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Ticket> tickets = new ArrayList<>();
 }

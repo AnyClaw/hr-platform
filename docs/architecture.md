@@ -7,6 +7,7 @@ ru.moskalenko.hr_platform/
 ├── HrPlatformApplication.java
 │
 ├── web/                             <-- ИНФРАСТРУКТУРА (Глобально для HTTP)
+│    ├── controller/
 │    ├── config/                     (Security, Swagger, CORS)
 │    ├── filter/                     (JwtAuthenticationFilter)
 │    └── handler/                    (GlobalExceptionHandler)
@@ -18,13 +19,11 @@ ru.moskalenko.hr_platform/
 │    └── utils/                      (DateUtils, StringUtils)
 │
 ├── auth/                            <-- ФИЧА 1
-│    ├── controller/
 │    ├── service/
 │    ├── dto/
 │    └── mapper/
 │
 ├── user/                            <-- ФИЧА 2
-│    ├── controller/
 │    ├── service/
 │    ├── repository/
 │    ├── entity/
@@ -32,7 +31,6 @@ ru.moskalenko.hr_platform/
 │    └── mapper/
 │
 ├── shift/                           <-- ФИЧА 3
-│    ├── controller/
 │    ├── service/
 │    ├── repository/
 │    ├── entity/
@@ -41,7 +39,6 @@ ru.moskalenko.hr_platform/
 │    └── enums/
 │
 └── booking/                         <-- ФИЧА 4
-     ├── controller/
      ├── service/
      ├── repository/
      ├── entity/
