@@ -1,14 +1,21 @@
 package ru.moskalenko.hr_platform.shift.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.moskalenko.hr_platform.booking.entity.ShiftBooking;
 import ru.moskalenko.hr_platform.booking.enums.BookingStatus;
 import ru.moskalenko.hr_platform.booking.repository.ShiftBookingRepository;
+import ru.moskalenko.hr_platform.shared.enums.ShiftStatus;
 import ru.moskalenko.hr_platform.shared.enums.UserRole;
 import ru.moskalenko.hr_platform.shared.exception.BusinessException;
 import ru.moskalenko.hr_platform.shared.exception.NotFoundException;
+import ru.moskalenko.hr_platform.shift.dto.ShiftResponseDto;
 import ru.moskalenko.hr_platform.shift.dto.request.CreateShiftRequest;
 import ru.moskalenko.hr_platform.shift.dto.request.CreateTicketRequest;
 import ru.moskalenko.hr_platform.shift.dto.response.ShiftCreateResponse;
@@ -16,7 +23,6 @@ import ru.moskalenko.hr_platform.shift.dto.response.ShiftDetailResponse;
 import ru.moskalenko.hr_platform.shift.dto.response.TicketCreateResponse;
 import ru.moskalenko.hr_platform.shift.entity.Shift;
 import ru.moskalenko.hr_platform.shift.entity.Ticket;
-import ru.moskalenko.hr_platform.shift.enums.ShiftStatus;
 import ru.moskalenko.hr_platform.shift.enums.UserTicketStatus;
 import ru.moskalenko.hr_platform.shift.mapper.ShiftMapper;
 import ru.moskalenko.hr_platform.shift.repository.ShiftRepository;
@@ -24,6 +30,7 @@ import ru.moskalenko.hr_platform.shift.repository.TicketRepository;
 import ru.moskalenko.hr_platform.shift.repository.UserTicketRepository;
 import ru.moskalenko.hr_platform.user.entity.User;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -102,4 +109,16 @@ public class ShiftService {
                 user.getId(), shift.getStartDatetime(), shift.getEndDatetime(), BookingStatus.ACTIVE) == 0;
     }
 
+    @Transactional(readOnly = true)
+    public Page<ShiftResponseDto> getMyShifts(String search, ShiftStatus status, Instant from, Instant to, Boolean upcoming, int page, int size) {
+        User currentUser = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        Pageable pageable = Boolean.TRUE.equals(upcoming)
+                ? PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "startDatetime"))
+                : PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+
+        if (search == null) search = "";
+
+        return shiftRepository.findMyShiftsAsDto(currentUser, search, status, from, to, upcoming, pageable);
+    }
 }

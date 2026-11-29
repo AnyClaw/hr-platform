@@ -31,12 +31,16 @@ public class User implements UserDetails {
     private LocalDate birthdate;
     private String password;
     private String phone;
+    private LocalDate birthdate;
 
     @Column(unique = true)
     private String email;
 
     @Enumerated(EnumType.STRING)
     private UserRole role;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private StudentProfile studentProfile;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

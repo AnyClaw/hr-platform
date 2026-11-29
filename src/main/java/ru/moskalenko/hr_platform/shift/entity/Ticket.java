@@ -1,16 +1,19 @@
 package ru.moskalenko.hr_platform.shift.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
-import ru.moskalenko.hr_platform.shift.enums.TicketStatus;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import ru.moskalenko.hr_platform.shared.enums.TicketStatus;
 
 import java.time.Instant;
 
 @Entity
 @Table(name = "tickets")
-@Getter
-@Setter
-@NoArgsConstructor
+@Data
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@AllArgsConstructor
 public class Ticket {
 
     @Id
@@ -18,21 +21,15 @@ public class Ticket {
     private Integer id;
 
     private String title;
-
-    @Column(columnDefinition = "TEXT")
     private String description;
 
     @Enumerated(EnumType.STRING)
-    private TicketStatus status = TicketStatus.ACTIVE;
+    private TicketStatus status;
 
-    @Column(name = "shift_id")
-    private Integer shiftId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shift_id", nullable = false)
+    private Shift shift;
 
-    @Column(name = "created_at")
+    @Column(updatable = false)
     private Instant createdAt;
-
-    @PrePersist
-    void onCreate() {
-        createdAt = Instant.now();
-    }
 }

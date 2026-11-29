@@ -1,17 +1,22 @@
 package ru.moskalenko.hr_platform.shift.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
-import ru.moskalenko.hr_platform.shift.enums.ShiftStatus;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import ru.moskalenko.hr_platform.shared.enums.ShiftStatus;
 import ru.moskalenko.hr_platform.user.entity.User;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "shifts")
-@Getter
-@Setter
-@NoArgsConstructor
+@Data
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@AllArgsConstructor
 public class Shift {
 
     @Id
@@ -19,26 +24,21 @@ public class Shift {
     private Integer id;
 
     private String title;
-
-    @Column(columnDefinition = "TEXT")
     private String description;
-
     private Instant startDatetime;
     private Instant endDatetime;
     private Integer requiredPeople;
+
+    @Enumerated(EnumType.STRING)
+    private ShiftStatus status;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by")
     private User createdBy;
 
-    // Значение задаём в Java: Hibernate вставляет null явно, и default из БД не сработает
-    @Enumerated(EnumType.STRING)
-    private ShiftStatus status = ShiftStatus.AVAILABLE;
-
+    @Column(updatable = false)
     private Instant createdAt;
 
-    @PrePersist
-    void onCreate() {
-        createdAt = Instant.now();
-    }
+    @OneToMany(mappedBy = "shift", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Ticket> tickets = new ArrayList<>();
 }
