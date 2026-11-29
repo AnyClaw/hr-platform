@@ -19,36 +19,26 @@ import java.util.Map;
 @Mapper(componentModel = "spring")
 public interface ShiftMapper {
 
-    // ==========================================
-    // ЧАСТЬ 1: МАППИНГИ ДЛЯ СОЗДАНИЯ (MapStruct)
-    // ==========================================
-
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "status", ignore = true) // Ставится в @PrePersist
+    @Mapping(target = "status", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "tickets", ignore = true)
     @Mapping(source = "creator", target = "createdBy")
     Shift toEntity(CreateShiftRequest request, User creator);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "status", ignore = true) // Ставится в @PrePersist
+    @Mapping(target = "status", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(source = "request.title", target = "title")
     @Mapping(source = "request.description", target = "description")
-    @Mapping(source = "shift", target = "shift") // Наша JPA-связь
+    @Mapping(source = "shift", target = "shift")
     Ticket toTicketEntity(CreateTicketRequest request, Shift shift);
-
-
-    // ==========================================
-    // ЧАСТЬ 2: РУЧНЫЕ МАППИНГИ ДЛЯ ОТВЕТОВ (Сложная логика)
-    // ==========================================
 
     default ShiftCreateResponse toCreateResponse(Shift shift) {
         User creator = shift.getCreatedBy();
         UserShortResponse creatorDto = creator == null ? null :
                 new UserShortResponse(creator.getId(), creator.getFirstName(), creator.getLastName());
 
-        // Достаем тикеты из самой смены (благодаря CascadeType.ALL они там уже есть)
         List<TicketShortResponse> ticketDtos = shift.getTickets() == null ? List.of() :
                 shift.getTickets().stream()
                         .map(t -> new TicketShortResponse(t.getId(), t.getTitle(), t.getDescription(), t.getStatus()))
@@ -98,10 +88,6 @@ public interface ShiftMapper {
                 progressPercent(tickets)
         );
     }
-
-    // ==========================================
-    // ЧАСТЬ 3: ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ
-    // ==========================================
 
     default ShiftStatus resolveStatus(Shift shift, int availableSlots) {
         if (shift.getStatus() == ShiftStatus.AVAILABLE && availableSlots == 0) {

@@ -17,8 +17,10 @@ public interface UserTicketRepository extends JpaRepository<UserTicket, Integer>
             where ut.ticketId in :ticketIds and ut.status <> :excluded
             group by ut.ticketId
             """)
-    List<TicketAssignmentCount> countAssigned(@Param("ticketIds") Collection<Integer> ticketIds,
-                                              @Param("excluded") UserTicketStatus excluded);
+    List<TicketAssignmentCount> countAssigned(
+            @Param("ticketIds") Collection<Integer> ticketIds,
+            @Param("excluded") UserTicketStatus excluded
+    );
 
     interface TicketAssignmentCount {
         Integer getTicketId();

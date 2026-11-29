@@ -2,8 +2,6 @@ package ru.moskalenko.hr_platform.user.mapper;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import ru.moskalenko.hr_platform.user.dto.StudentProfileMeResponse;
-import ru.moskalenko.hr_platform.user.dto.StudentProfilePublicResponse;
 import ru.moskalenko.hr_platform.user.dto.UserMeResponse;
 import ru.moskalenko.hr_platform.user.dto.UserProfileResponse;
 import ru.moskalenko.hr_platform.user.dto.UserPublicResponse;

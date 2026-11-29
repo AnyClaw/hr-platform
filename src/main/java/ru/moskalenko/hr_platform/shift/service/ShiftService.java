@@ -48,21 +48,17 @@ public class ShiftService {
             throw new BusinessException("Время окончания должно быть позже времени начала");
         }
 
-        // 1. Создаем сущность
         Shift shift = shiftMapper.toEntity(request, creator);
 
-        // 2. Создаем тикеты и СРАЗУ добавляем в смену
         if (request.tickets() != null) {
             List<Ticket> tickets = request.tickets().stream()
                     .map(t -> shiftMapper.toTicketEntity(t, shift))
                     .toList();
-            shift.setTickets(tickets); // Благодаря CascadeType.ALL, они сохранятся вместе со сменой
+            shift.setTickets(tickets);
         }
 
-        // 3. Сохраняем один раз
         Shift savedShift = shiftRepository.save(shift);
 
-        // 4. Возвращаем ответ (теперь мапперу достаточно передать только savedShift)
         return shiftMapper.toCreateResponse(savedShift);
     }
 

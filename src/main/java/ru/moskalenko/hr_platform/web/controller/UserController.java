@@ -96,6 +96,14 @@ public class UserController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Публичная информация о пользователе")
+    @ApiResponse(
+            responseCode = "200",
+            description = "Успешное получение информации о пользователе",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = UserPublicResponse.class)
+            )
+    )
     @ApiBadRequestResponse
     @ApiUnauthorizedResponse
     public UserPublicResponse getUser(@PathVariable Integer id) {

@@ -1,6 +1,5 @@
 package ru.moskalenko.hr_platform.web.controller;
 
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -13,9 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import ru.moskalenko.hr_platform.booking.dto.BookingResponse;
 import ru.moskalenko.hr_platform.booking.service.BookingService;
 import ru.moskalenko.hr_platform.user.entity.User;
-import ru.moskalenko.hr_platform.web.annotation.ApiBadRequestResponse;
-import ru.moskalenko.hr_platform.web.annotation.ApiForbiddenResponse;
-import ru.moskalenko.hr_platform.web.annotation.ApiUnauthorizedResponse;
+import ru.moskalenko.hr_platform.web.annotation.*;
 
 @RestController
 @RequestMapping("/api")
@@ -27,7 +24,7 @@ public class BookingController {
     @PostMapping("/shifts/{shiftId}/book")
     @PreAuthorize("hasAuthority('STUDENT')")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Добавление смены")
+    @Operation(summary = "Бронирование смены")
     @ApiResponse(
             responseCode = "201", description = "Смена успешно забронирована",
             content = @Content(schema = @Schema(implementation = BookingResponse.class))
@@ -35,6 +32,7 @@ public class BookingController {
     @ApiBadRequestResponse
     @ApiUnauthorizedResponse
     @ApiForbiddenResponse
+    @ApiConflictResponse
     public BookingResponse bookShift(
             @PathVariable Integer shiftId, @AuthenticationPrincipal User currentUser
     ) {

@@ -12,10 +12,7 @@ import ru.moskalenko.hr_platform.user.entity.StudentProfile;
 import ru.moskalenko.hr_platform.user.entity.User;
 import ru.moskalenko.hr_platform.user.mapper.UserMapper;
 import ru.moskalenko.hr_platform.user.repository.StudentProfileRepository;
-import ru.moskalenko.hr_platform.shared.exception.UserNotFoundException;
 import ru.moskalenko.hr_platform.user.dto.UserProfileResponse;
-import ru.moskalenko.hr_platform.user.entity.User;
-import ru.moskalenko.hr_platform.user.mapper.UserMapper;
 import ru.moskalenko.hr_platform.user.repository.UserRepository;
 
 import java.util.Optional;
