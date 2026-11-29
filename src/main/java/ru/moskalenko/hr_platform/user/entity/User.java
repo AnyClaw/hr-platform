@@ -28,6 +28,7 @@ public class User implements UserDetails {
     private String firstName;
     private String lastName;
     private String middleName;
+    private LocalDate birthdate;
     private String password;
     private String phone;
     private LocalDate birthdate;

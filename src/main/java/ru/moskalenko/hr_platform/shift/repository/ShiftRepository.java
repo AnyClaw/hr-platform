@@ -13,6 +13,10 @@ import ru.moskalenko.hr_platform.user.entity.User;
 import java.time.Instant;
 
 public interface ShiftRepository extends JpaRepository<Shift, Integer> {
+  
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Shift s where s.id = :id")
+    Optional<Shift> findByIdForUpdate(@Param("id") Integer id);
 
     @Query("""
                 SELECT new ru.moskalenko.hr_platform.shift.dto.ShiftResponseDto(
