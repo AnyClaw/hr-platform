@@ -9,11 +9,13 @@ import ru.moskalenko.hr_platform.shared.enums.ShiftStatus;
 import ru.moskalenko.hr_platform.user.entity.User;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "shifts")
 @Data
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 public class Shift {
 
@@ -34,8 +36,11 @@ public class Shift {
     @JoinColumn(name = "created_by")
     private User createdBy;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(updatable = false)
     private Instant createdAt;
+
+    @OneToMany(mappedBy = "shift", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Ticket> tickets = new ArrayList<>();
 
     @PrePersist
     protected void onCreate() {

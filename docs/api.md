@@ -144,11 +144,6 @@
   "requiredPeople": "Integer",
   "status": "String (AVAILABLE)",
   "createdAt": "ISO 8601 Timestamp",
-  "createdBy": {
-    "id": "Integer",
-    "firstName": "String",
-    "lastName": "String"
-  },
   "tickets": [
     {
       "id": "Integer",
@@ -156,13 +151,12 @@
       "description": "String | Null",
       "status": "String (ACTIVE)"
     }
-  ],
-  "bookedCount": 0,
-  "availableSlots": "Integer"
+  ]
 }
 ```
 - Response `400` - Ошибка валидации
-- Response `403` - Пользователь не является начальником или не авторизован
+- Response `401` - Пользователь не авторизован
+- Response `403` - Пользователь не является начальником
 
 ---
 
@@ -251,7 +245,7 @@
   "startDatetime": "ISO 8601 Timestamp",
   "endDatetime": "ISO 8601 Timestamp",
   "requiredPeople": "Integer",
-  "status": "String (AVAILABLE | FILLED | IN_WORK | COMPLETED | CANCELED)",
+  "status": "String (AVAILABLE | FILLED | IN_WORK | COMPLETED | CANCELLED)",
   "createdAt": "ISO 8601 Timestamp",
   "createdBy": {
     "id": "Integer",
@@ -263,7 +257,7 @@
       "id": "Integer",
       "title": "String",
       "description": "String | Null",
-      "status": "String (ACTIVE | IN_WORK | COMPLETED | CANCELED)",
+      "status": "String (ACTIVE | IN_WORK | COMPLETED | CANCELLED)",
       "assignedUsersCount": "Integer"
     }
   ],
@@ -368,6 +362,7 @@
 
 - Query params:
     - `status`: String - фильтр по статусу
+    - `search`: String - поиск по названию смены
     - `from`: ISO 8601 Timestamp - начало периода (например, 2026-11-01T00:00:00Z)
     - `to`: ISO 8601 Timestamp - конец периода (например, 2026-11-01T00:00:00Z)
     - `upcoming`: Boolean - только предстоящие смены

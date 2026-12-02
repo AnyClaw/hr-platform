@@ -7,18 +7,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import ru.moskalenko.hr_platform.shared.enums.ShiftStatus;
-import ru.moskalenko.hr_platform.shift.dto.ShiftResponseDto;
+import ru.moskalenko.hr_platform.shift.dto.ShiftPage;
 import ru.moskalenko.hr_platform.shift.service.ShiftService;
 import ru.moskalenko.hr_platform.user.dto.UserProfileResponse;
+import ru.moskalenko.hr_platform.user.dto.UserPublicResponse;
 import ru.moskalenko.hr_platform.user.service.UserService;
 import ru.moskalenko.hr_platform.web.annotation.ApiBadRequestResponse;
 import ru.moskalenko.hr_platform.web.annotation.ApiForbiddenResponse;
@@ -52,10 +48,22 @@ public class UserController {
             summary = "Получить смены, созданные текущим начальником",
             description = "Возвращает список смен с фильтрацией и пагинацией. Доступно только пользователям с ролью MANAGER."
     )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Успешное получение списка смен",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ShiftPage.class)
+            )
+    )
     @ApiBadRequestResponse
     @ApiUnauthorizedResponse
     @ApiForbiddenResponse
-    public Page<ShiftResponseDto> getMyShifts(
+    public ShiftPage getMyShifts(
+
+            @Parameter(description = "Поиск по названию смены")
+            @RequestParam(required = false)
+            String search,
 
             @Parameter(description = "Фильтр по статусу смены")
             @RequestParam(required = false)
@@ -83,6 +91,22 @@ public class UserController {
             @RequestParam(defaultValue = "20")
             int size
     ) {
-        return shiftService.getMyShifts(status, from, to, upcoming, page, size);
+        return ShiftPage.from(shiftService.getMyShifts(search, status, from, to, upcoming, page, size));
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Публичная информация о пользователе")
+    @ApiResponse(
+            responseCode = "200",
+            description = "Успешное получение информации о пользователе",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = UserPublicResponse.class)
+            )
+    )
+    @ApiBadRequestResponse
+    @ApiUnauthorizedResponse
+    public UserPublicResponse getUser(@PathVariable Integer id) {
+        return userService.getPublicInfo(id);
     }
 }

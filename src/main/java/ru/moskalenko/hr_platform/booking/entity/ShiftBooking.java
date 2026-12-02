@@ -1,8 +1,9 @@
-package ru.moskalenko.hr_platform.shift.entity;
+package ru.moskalenko.hr_platform.booking.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
 import ru.moskalenko.hr_platform.shared.enums.BookingStatus;
+import ru.moskalenko.hr_platform.shift.entity.Shift;
 import ru.moskalenko.hr_platform.user.entity.User;
 
 import java.time.Instant;
@@ -32,4 +33,14 @@ public class ShiftBooking {
     private BookingStatus status;
 
     private String cancellationReason;
+
+    @PrePersist
+    protected void onCreate() {
+        if (status == null) {
+            status = BookingStatus.BOOKED;
+        }
+        if (bookedAt == null) {
+            bookedAt = Instant.now();
+        }
+    }
 }
