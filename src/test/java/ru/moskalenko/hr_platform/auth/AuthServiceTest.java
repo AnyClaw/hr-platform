@@ -44,7 +44,6 @@ public class AuthServiceTest {
     void authenticateUser_CorrectResponse() {
         LoginRequest loginRequest = new LoginRequest("example_email@email.com", "password");
         Authentication authentication = Mockito.mock(Authentication.class);
-        SecurityContext securityContext = Mockito.mock(SecurityContext.class);
         User user = Mockito.mock(User.class);
 
         when(authenticationManager.authenticate(Mockito.any(UsernamePasswordAuthenticationToken.class))).thenReturn(authentication);
@@ -56,7 +55,6 @@ public class AuthServiceTest {
     }
 
     @Test
-    //fixme Я не понимаю, как проверить, что при отсуствии или соотв статусе пользователя во внутреннюю бд, будет выбрасыватсья исключение.
     void authenticateUser_WrongPasswordThrowsInvalidCredentialsException() {
         LoginRequest loginRequest = new LoginRequest("right_email@email.com", "wrongPassword");
 

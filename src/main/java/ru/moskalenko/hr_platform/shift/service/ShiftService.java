@@ -81,6 +81,7 @@ public class ShiftService {
 
         List<Ticket> tickets = ticketRepository.findByShiftIdOrderById(shiftId);
 
+        // Тут прописаны id заданий и к ним приписано количество людей, которые выполняют это задание?
         Map<Integer, Long> assignedCounts = tickets.isEmpty() ? Map.of() :
                 userTicketRepository.countAssigned(
                                 tickets.stream().map(Ticket::getId).toList(), UserTicketStatus.CANCELLED)
@@ -89,10 +90,13 @@ public class ShiftService {
                                 UserTicketRepository.TicketAssignmentCount::getTicketId,
                                 UserTicketRepository.TicketAssignmentCount::getAssignedCount));
 
+        // Возвращаем брони работников, которые записались на ещё не начавшуюся смену
         List<ShiftBooking> bookings =
                 shiftBookingRepository.findActiveBookingsForShift(shiftId, BookingStatus.ACTIVE);
 
+        // Количество работников на смене долступной к записи
         int bookedCount = bookings.size();
+        // Количество свободных мест на доступной к записи смене
         int availableSlots = Math.max(0, shift.getRequiredPeople() - bookedCount);
         boolean canBook = canUserBook(shift, currentUser, availableSlots);
 

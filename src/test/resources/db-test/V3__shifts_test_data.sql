@@ -1,5 +1,4 @@
 -- 1. Генерируем новые смены (создатели - менеджеры с id 3 и 4)
--- 1. Генерируем новые смены (создатели - менеджеры с id 3 и 4)
 INSERT INTO shifts (title, description, start_datetime, end_datetime, required_people, created_by, status) VALUES
 ('Смена в библиотеке', 'Помощь студентам с поиском литературы и сканирование документов',
 CURRENT_TIMESTAMP + INTERVAL '4' DAY + INTERVAL '10' HOUR, CURRENT_TIMESTAMP + INTERVAL '4' DAY + INTERVAL '14' HOUR,
