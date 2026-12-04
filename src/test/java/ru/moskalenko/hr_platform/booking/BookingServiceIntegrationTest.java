@@ -12,7 +12,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 import ru.moskalenko.hr_platform.booking.dto.BookingResponse;
 import ru.moskalenko.hr_platform.booking.mapper.BookingMapperImpl;
-import ru.moskalenko.hr_platform.booking.repository.ShiftBookingRepository;
 import ru.moskalenko.hr_platform.booking.service.BookingService;
 import ru.moskalenko.hr_platform.shared.exception.NotFoundException;
 import ru.moskalenko.hr_platform.user.entity.User;
@@ -32,8 +31,6 @@ public class BookingServiceIntegrationTest {
     BookingService bookingService;
     @Autowired
     UserRepository userRepository;
-    @Autowired
-    ShiftBookingRepository shiftBookingRepository;
 
     @Test
     void book_throwsNotFoundException() {
