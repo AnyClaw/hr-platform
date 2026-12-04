@@ -31,7 +31,7 @@ public class BookingService {
                 .orElseThrow(() -> new NotFoundException("Смена с id " + shiftId + " не найдена"));
 
         if (shiftBookingRepository.existsBookingForUserAndShift(
-                currentUser.getId(), shiftId, BookingStatus.ACTIVE)) {
+                 currentUser.getId(), shiftId, BookingStatus.ACTIVE)) {
             throw new ConflictException("Вы уже забронировали эту смену");
         }
         if (shift.getStatus() != ShiftStatus.AVAILABLE) {
