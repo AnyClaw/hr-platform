@@ -36,9 +36,6 @@ public class UserServiceIntegrationTest {
     @Autowired
     UserService userService;
 
-    @Autowired
-    UserRepository userRepository;
-
     @Test
     void getPublicInfo_withExistingId() {
         int userId = 1;
