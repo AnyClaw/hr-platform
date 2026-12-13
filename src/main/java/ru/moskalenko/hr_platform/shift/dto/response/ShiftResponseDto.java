@@ -1,4 +1,4 @@
-package ru.moskalenko.hr_platform.shift.dto;
+package ru.moskalenko.hr_platform.shift.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import ru.moskalenko.hr_platform.shared.enums.ShiftStatus;

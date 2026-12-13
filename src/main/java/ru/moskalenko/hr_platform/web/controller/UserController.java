@@ -9,12 +9,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ru.moskalenko.hr_platform.shared.enums.ShiftStatus;
-import ru.moskalenko.hr_platform.shift.dto.ShiftPage;
+import ru.moskalenko.hr_platform.shift.dto.ShiftListPage;
 import ru.moskalenko.hr_platform.shift.service.ShiftService;
 import ru.moskalenko.hr_platform.user.dto.UserProfileResponse;
 import ru.moskalenko.hr_platform.user.dto.UserPublicResponse;
+import ru.moskalenko.hr_platform.user.entity.User;
 import ru.moskalenko.hr_platform.user.service.UserService;
 import ru.moskalenko.hr_platform.web.annotation.ApiBadRequestResponse;
 import ru.moskalenko.hr_platform.web.annotation.ApiForbiddenResponse;
@@ -53,13 +55,13 @@ public class UserController {
             description = "Успешное получение списка смен",
             content = @Content(
                     mediaType = "application/json",
-                    schema = @Schema(implementation = ShiftPage.class)
+                    schema = @Schema(implementation = ShiftListPage.class)
             )
     )
     @ApiBadRequestResponse
     @ApiUnauthorizedResponse
     @ApiForbiddenResponse
-    public ShiftPage getMyShifts(
+    public ShiftListPage getMyShifts(
 
             @Parameter(description = "Поиск по названию смены")
             @RequestParam(required = false)
@@ -89,9 +91,11 @@ public class UserController {
 
             @Parameter(example = "20")
             @RequestParam(defaultValue = "20")
-            int size
+            int size,
+
+            @AuthenticationPrincipal User currentUser
     ) {
-        return ShiftPage.from(shiftService.getMyShifts(search, status, from, to, upcoming, page, size));
+        return ShiftListPage.from(shiftService.getMyShifts(search, status, from, to, upcoming, currentUser, page, size));
     }
 
     @GetMapping("/{id}")
